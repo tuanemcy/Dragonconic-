@@ -1,0 +1,133 @@
+-- ====== GUI & Rainbow Text ======
+local player = game.Players.LocalPlayer
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+
+-- Menu Frame
+local menu = Instance.new("Frame", gui)
+menu.Size = UDim2.new(0, 250, 0, 370)
+menu.Position = UDim2.new(0, 50, 0, 50)
+menu.BackgroundColor3 = Color3.new(0,0,0)
+menu.Active = true
+menu.Draggable = true
+
+-- Logo hình vuông
+local logo = Instance.new("Frame", menu)
+logo.Size = UDim2.new(0, 50, 0, 50)
+logo.Position = UDim2.new(0, 10, 0, 0)
+logo.BackgroundColor3 = Color3.fromRGB(255,0,0)
+
+-- Title / Rainbow Text
+local title = Instance.new("TextLabel", menu)
+title.Size = UDim2.new(0, 180, 0, 50)
+title.Position = UDim2.new(0, 70, 0, 0)
+title.Text = "Agonic"
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 25
+title.BackgroundTransparency = 1
+
+-- Rainbow effect
+local TweenService = game:GetService("TweenService")
+local colors = {Color3.fromRGB(255,0,0), Color3.fromRGB(255,127,0), Color3.fromRGB(255,255,0),
+                Color3.fromRGB(0,255,0), Color3.fromRGB(0,0,255), Color3.fromRGB(75,0,130), Color3.fromRGB(148,0,211)}
+spawn(function()
+    while true do
+        for _,c in ipairs(colors) do
+            TweenService:Create(title, TweenInfo.new(0.5), {TextColor3=c}):Play()
+            wait(0.5)
+        end
+    end
+end)
+
+-- ====== Buttons ======
+local function createButton(text, y, callback)
+    local btn = Instance.new("TextButton", menu)
+    btn.Size = UDim2.new(1, -20, 0, 40)
+    btn.Position = UDim2.new(0, 10, 0, y)
+    btn.Text = text
+    btn.BackgroundColor3 = Color3.fromRGB(50,50,50)
+    btn.TextColor3 = Color3.new(1,1,1)
+    btn.MouseButton1Click:Connect(callback)
+end
+
+-- Memory table for each player's base
+local basePositions = {}
+
+-- Tele Base Your
+createButton("Tele Base Your", 60, function()
+    local char = player.Character
+    if char then
+        -- Ẩn player
+        for _, part in ipairs(char:GetChildren()) do
+            if part:IsA("BasePart") or part:IsA("MeshPart") then
+                part.Transparency = 1
+                if part:IsA("BasePart") then part.CanCollide = false end
+            end
+        end
+        local oldPos = char:FindFirstChild("HumanoidRootPart") and char.HumanoidRootPart.Position
+        if oldPos then
+            basePositions[player] = oldPos -- lưu vị trí base
+        end
+        local label = Instance.new("BillboardGui", char)
+        label.Size = UDim2.new(0,100,0,50)
+        label.AlwaysOnTop = true
+        local text = Instance.new("TextLabel", label)
+        text.Size = UDim2.new(1,0,1,0)
+        text.Text = "stealing..."
+        text.BackgroundTransparency = 1
+        text.TextColor3 = Color3.fromRGB(255,0,0)
+        wait(3)
+        -- hiện lại player
+        for _, part in ipairs(char:GetChildren()) do
+            if part:IsA("BasePart") or part:IsA("MeshPart") then
+                part.Transparency = 0
+                if part:IsA("BasePart") then part.CanCollide = true end
+            end
+        end
+        label:Destroy()
+    end
+end)
+
+-- Off Tele
+createButton("Off Tele", 110, function()
+    basePositions[player] = nil
+end)
+
+-- Discord
+createButton("Discord: anhtuandeptrai", 160, function()
+    print("Discord: anhtuandeptrai")
+end)
+
+-- Auto Stealing mượt như bay thật
+createButton("Auto Stealing", 210, function()
+    local char = player.Character
+    if not char then return end
+    local hrp = char:WaitForChild("HumanoidRootPart")
+
+    spawn(function()
+        while true do
+            wait(0.2)
+            for _, obj in ipairs(workspace:GetChildren()) do
+                if obj.Name:lower():find("brainrot") then
+                    -- Tween bay đến Brainrot
+                    local targetPos = obj.Position + Vector3.new(0,5,0)
+                    local distance = (hrp.Position - targetPos).Magnitude
+                    local tweenTime = distance / 50 -- tốc độ 50 studs/sec
+
+                    -- Dùng BodyPosition để bay mượt xuyên vật cản
+                    local bodyPos = Instance.new("BodyPosition", hrp)
+                    bodyPos.MaxForce = Vector3.new(1e5,1e5,1e5)
+                    bodyPos.Position = targetPos
+                    bodyPos.D = 20
+                    bodyPos.P = 1e5
+
+                    -- Vô hiệu hóa va chạm tạm thời
+                    hrp.CanCollide = false
+
+                    wait(tweenTime)
+                    bodyPos:Destroy()
+                    hrp.CanCollide = true
+                end
+            end
+        end
+    end)
+end)
